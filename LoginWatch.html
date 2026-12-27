@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GCcLZH1vlmRQx5B8/ipNeLUV4TyCaq9Dt9bk21B3ods='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>LoginWatch · Анализ входов</title>
+<style>*{box-sizing:border-box}
+:root{--ink:#172d32;--muted:#60717a;--line:#dde5e6;--bg:#f4f7f8;--green:#006c5b;--mint:#e2f5ef;--teal:#10a48c;--orange:#f5a451;--red:#b83839;--shadow:0 2px 4px #172d3205;--mono:ui-monospace,Consolas,"Liberation Mono",monospace}
+body{margin:0;color:var(--ink);background:var(--bg);font:14px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+[hidden]{display:none!important}
+.wrap{width:min(1152px,92%);margin:auto}
+header{background:#fff;border-bottom:1px solid var(--line)}
+.bar,.brand,.privacy,button,.heading,.intro,.actions,#source,.metrics>div,.chartHead,.key,.key span,.tabs,.switches,.filter,footer,footer span,.dialogHead,.dialogButtons,.check,.entryHead,.pager,.recommend,.tag,.detailHead{display:flex;align-items:center}
+.bar{gap:18px;height:76px}
+.brand{font-size:23px;font-weight:750;letter-spacing:-.9px;gap:9px;margin-right:auto}
+.privacy{gap:7px;color:var(--green);font-size:13px;border-right:1px solid var(--line);padding-right:23px}
+i{display:inline-flex;flex-shrink:0;align-items:center;justify-content:center}
+i svg{width:18px;height:18px}
+.privacy svg,footer svg{width:15px;height:15px}
+button,input,select{font:inherit;color:inherit;background:#fff;border:1px solid #d5dfe1;border-radius:9px;min-height:40px;padding:8px 14px}
+button{cursor:pointer;display:inline-flex;justify-content:center;gap:8px;font-weight:600;transition:background .15s,border-color .15s;box-shadow:var(--shadow)}
+button:hover{background:#f2f7f6;border-color:#aec6c3}
+button:disabled{opacity:.5;cursor:default}
+.primary{color:#fff;background:var(--green);border-color:var(--green)}
+.primary:hover{background:#02594c;border-color:#02594c}
+.plain{background:transparent;border-color:transparent;box-shadow:none;padding:7px}
+.square{width:40px;padding:0}
+:focus-visible{outline:3px solid #3684d4;outline-offset:3px}
+h1,h2,h3,p{margin:0}
+h1{font-size:31px;letter-spacing:-1px;line-height:1.24}
+h2{font-size:17px;letter-spacing:-.35px}
+h3{font-size:15px}
+.intro{justify-content:space-between;margin:32px 0 23px;gap:14px}
+.heading{gap:13px;flex-wrap:wrap}
+#demo{font-weight:600;color:#3b5f96;background:#e4edfb;font-size:12px;padding:4px 10px;border-radius:6px;white-space:nowrap}
+#source{color:var(--muted);gap:10px;font-size:13px;flex-wrap:wrap;margin-top:8px}
+#filename{max-width:min(46vw,410px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#period{border-left:1px solid #bfcccd;padding-left:10px}
+.actions{gap:9px;flex-shrink:0}
+.card{border-radius:16px;background:white;border:1px solid var(--line);box-shadow:var(--shadow);min-width:0}
+.stats{padding:24px 28px 17px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:21px;border-bottom:1px solid #e6eced}
+.metrics>div{gap:14px;padding-left:clamp(12px,2.1vw,36px);border-left:1px solid var(--line);font-size:14px;color:var(--muted)}
+.metrics>div:first-child{border:0;padding:0}
+.metrics strong{display:block;color:var(--ink);font-size:29px;font-weight:650;line-height:1.18;margin-top:2px;letter-spacing:-.7px}
+.tile{display:inline-grid;place-items:center;flex:none;width:45px;height:45px;border-radius:13px}
+.tile svg{width:23px;height:23px}
+.blue{color:#3968ba;background:#eaf1ff}
+.red{color:#cc4948;background:#ffedeb}
+.orange{color:#b86a19;background:#fff2df}
+.green{color:var(--green);background:var(--mint)}
+.chartHead{justify-content:space-between;margin:19px 0 5px}
+.muted{color:var(--muted);font-size:13px;font-weight:400}
+.key{gap:17px;color:#516471;font-size:13px}
+.key span{gap:7px}
+.key span:before{content:"";width:10px;height:10px;border-radius:3px;background:var(--teal)}
+.key span+span:before{background:var(--orange)}
+#chart{height:143px}
+#chart svg{display:block;width:100%;height:100%;overflow:visible}
+#chart text{fill:#667780;font-size:12px;font-variant-numeric:tabular-nums}
+.switches{justify-content:space-between;gap:12px;margin:26px 0 16px}
+.tabs{gap:24px}
+.tabs button{background:none;border:0;border-radius:0;box-shadow:none;position:relative;padding:6px 0 10px;color:var(--muted);font-size:16px}
+.tabs button[aria-pressed=true]{color:var(--green)}
+.tabs button[aria-pressed=true]:after{content:"";position:absolute;bottom:0;right:0;left:0;height:3px;border-radius:2px;background:var(--green)}
+.tabs b{border-radius:6px;font-size:12px;padding:2px 7px;background:#e6ebed;color:#55646d}
+.tabs button[aria-pressed=true] b{color:var(--green);background:#d6eee7}
+#tune{font-size:13px;min-height:36px;padding:6px 12px}
+#findings{display:grid;grid-template-columns:32% minmax(0,1fr);gap:18px;align-items:start}
+#list{min-width:0;max-height:580px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+#list button{display:block;text-align:left;width:100%;min-height:auto;white-space:normal;border-radius:13px;border:1px solid var(--line);padding:16px 17px;font-weight:400}
+#list button[aria-pressed=true]{background:#edf9f5;border-color:#07826c;box-shadow:inset 0 0 0 .4px #07826c}
+.entryHead{gap:9px;font-size:14px;font-weight:650}
+.entryHead .red,.entryHead .orange{padding:5px;border-radius:8px}
+.entryHead time{font-weight:400;font-size:12px;color:var(--muted);margin-left:auto}
+.entryHead svg{width:17px;height:17px}
+.who{font:600 16px var(--mono);margin:12px 0 6px;display:block;overflow-wrap:anywhere}
+.sub{font-size:13px;color:#586b73;overflow-wrap:anywhere}
+#detail{padding:21px 24px}
+.detailHead{justify-content:space-between;gap:14px;flex-wrap:wrap}
+.detailHead h2{font:700 19px var(--mono);overflow-wrap:anywhere}
+.tag{gap:6px;font-size:12px;padding:4px 10px;font-weight:600;border-radius:6px}
+.tag.red{color:#b43335}
+.tag.orange{color:#995614}
+#detail p{margin:8px 0 15px;color:#53656e;overflow-wrap:anywhere}
+.tableWrap{overflow:auto}
+table{width:100%;border-spacing:0;border-collapse:collapse;white-space:nowrap;text-align:left;font-size:13px}
+th,td{padding:10px 12px;border-bottom:1px solid #e8eded}
+th{font-size:12px;font-weight:550;color:#52666d;background:#f4f7f8}
+th:first-child{border-radius:7px 0 0 7px}
+th:last-child{border-radius:0 7px 7px 0}
+td{font-variant-numeric:tabular-nums;max-width:320px;overflow:hidden;text-overflow:ellipsis}
+td:last-child{color:var(--muted)}
+.code,code,pre{font-family:var(--mono)}
+.res{display:inline-flex;align-items:center;gap:7px;font-weight:550;color:var(--green)}
+.res:before{content:"";width:7px;height:7px;background:#0a9c7d;border-radius:50%}
+.res.no{color:#a2540d}
+.res.no:before{background:#f3a342}
+.recommend{margin-top:16px;align-items:flex-start;color:#41605f;background:#f0f8f6;padding:13px;border-radius:10px;gap:10px;font-size:13px}
+.recommend i{color:var(--green)}
+#all{padding:20px}
+.filter,.pager{gap:10px;margin-bottom:16px}
+.filter input{width:min(100%,400px)}
+.pager{margin:12px 0 0;justify-content:flex-end;color:var(--muted);font-size:13px}
+.pager span{margin-right:auto}
+.pager button{min-height:32px;padding:5px 10px}
+.blank{text-align:center;padding:65px 20px;grid-column:1/-1}
+.blank>i{color:var(--green);margin-bottom:13px}
+.blank svg{width:36px;height:36px}
+.blank p{margin:12px 0 24px;color:var(--muted)}
+#empty{margin-top:32px}
+footer{justify-content:space-between;gap:20px;margin:28px 0 32px;color:var(--muted);font-size:12px}
+footer span{gap:6px}
+#message,#notice{border:1px solid #edd5a5;background:#fff7e6;color:#82520d;padding:13px 15px;border-radius:10px;margin:16px 0}
+#message{background:#fff1f0;color:#922e34;border-color:#f1c3bd}
+#drop{position:fixed;inset:14px;background:#eefdf8f5;display:grid;place-items:center;border:3px dashed var(--green);z-index:5;pointer-events:none;border-radius:20px;color:var(--green);text-align:center;font-size:22px;font-weight:600}
+dialog{max-width:min(570px,94%);width:100%;padding:24px;color:var(--ink);border:0;border-radius:17px;box-shadow:0 12px 110px #1235}
+dialog::backdrop{background:#10282e70}
+.dialogHead,.dialogButtons{justify-content:space-between;gap:10px}
+.dialogHead h2{font-size:21px}
+.dialogButtons{margin-top:24px}
+dialog p{margin:10px 0 14px;color:#4e6268}
+dialog h3{margin-top:20px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;background:#f1f5f6;border-radius:8px;font-size:12px}
+.formGrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+.formGrid input{display:block;width:100%;margin-top:6px}
+label,legend{font-weight:600}
+.check{gap:8px}
+input[type=checkbox]{accent-color:var(--green);width:17px;height:17px;min-height:auto;margin:0}
+fieldset{border:1px solid var(--line);border-radius:10px;padding:0 15px}
+@media(max-width:930px){
+ .metrics>div{font-size:12px;gap:9px}.tile{width:34px;height:34px}.tile svg{width:19px;height:19px}
+ #findings{grid-template-columns:35% minmax(0,1fr);gap:12px}.entryHead{flex-wrap:wrap;gap:6px}.entryHead time{display:none}
+ .bar{gap:10px}.privacy{padding-right:12px}.stats{padding:20px}
+ #detail{padding:16px}.actions{gap:6px}
+}
+@media(max-width:760px){
+ .privacy{display:none}.brand{font-size:20px;gap:6px}.brand svg{width:30px}
+ .intro{flex-wrap:wrap;margin:23px 0 16px}h1{font-size:25px}.heading{gap:8px}
+ .metrics{grid-template-columns:1fr 1fr;gap:16px 0;padding-bottom:15px}
+ .metrics>div:nth-child(odd){padding:0;border:0}.metrics strong{font-size:23px}
+ #findings{grid-template-columns:1fr}#list{max-height:275px}.entryHead time{display:inline}
+ .switches{flex-wrap:wrap;gap:10px;margin-top:17px}.tabs{gap:19px}.tabs button{font-size:15px}
+ #period{padding:0;border:none}#filename{max-width:90vw}#source{gap:3px;flex-direction:column;align-items:flex-start}
+ .bar{height:66px}.key{gap:10px;font-size:12px}.chartHead h2{font-size:15px}
+ #chart{height:131px}footer span+span{display:none}
+ .actions button,.bar button{font-size:13px;padding:7px 10px;min-height:36px}
+ .filter{flex-wrap:wrap}#all{padding:12px}
+}
+@media(max-width:525px){
+ .wrap{width:93%}.bar{gap:5px}.bar #guideBtn{font-size:0;gap:0;padding:6px}
+ .bar #guideBtn svg{width:21px;height:21px}.bar .primary{gap:6px}
+ .stats{padding:16px 12px}.metrics>div{font-size:11.5px;gap:7px;padding-left:10px}.tile{width:29px;height:31px;border-radius:9px}
+ .chartHead{margin:14px 0 5px}.key{font-size:11px}.key span{gap:4px}.key span:before{width:8px;height:8px}
+ #detail{padding:14px}.detailHead{gap:8px}
+ .entryHead{font-size:13px}#list button{padding:12px 14px}.who{font-size:14px;margin-top:7px}
+ .formGrid{gap:8px}.formGrid label{font-size:12px}dialog{padding:15px}.dialogButtons{flex-wrap:wrap}
+ #demo{font-size:11px;padding:3px 6px}.heading{gap:7px}
+ .tabs button{font-size:14px}th,td{padding:9px}.actions{width:100%;justify-content:space-between}
+}
+@media(max-width:370px){.brand{font-size:17px}.bar .primary{font-size:12px;padding:5px 7px}.metrics .tile{display:none}.tabs{gap:12px}}</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="brand"><svg viewBox="0 0 36 38" width="36" height="38" aria-hidden="true"><path fill="#057462" d="M18 1 34 7v11c0 9-9 16-16 19C11 34 2 27 2 18V7Z"/><path d="M6 19h6l4-9 4.5 16 3.5-9 3 2h3" stroke="#fff" fill="none" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg>LoginWatch</div>
+  <span class="privacy"><i data-icon="lock"></i>Локальный режим</span>
+  <button class="plain" id="guideBtn"><i data-icon="book"></i>Инструкция</button>
+  <button class="primary" id="pick"><i data-icon="upload"></i>Открыть журнал</button>
+  <input type="file" id="file" hidden>
+</div></header>
+<main class="wrap">
+<noscript>Для работы LoginWatch откройте файл в браузере с включённым JavaScript.</noscript>
+<section id="message" hidden role="alert"></section>
+<div id="empty" class="card blank" hidden>
+  <i data-icon="upload"></i><h1>Откройте журнал входов</h1>
+  <p>Перетащите файл сюда или выберите его на компьютере.<br>Windows XML, Linux SSH или CSV до 12 МБ.</p>
+  <button class="primary" id="openEmpty">Выбрать файл</button>
+  <button id="sample">Учебный пример</button>
+</div>
+<div id="dash">
+<div class="intro">
+  <div><div class="heading"><h1>Анализ входов</h1><span id="demo">Учебный пример</span></div>
+    <div id="source"><span id="filename"></span><span id="period"></span></div>
+  </div>
+  <div class="actions">
+    <button id="download"><i data-icon="download"></i>Скачать отчёт</button>
+    <button class="square" id="clear" title="Закрыть журнал" aria-label="Закрыть журнал"><i data-icon="x"></i></button>
+  </div>
+</div>
+<div id="notice" hidden></div>
+<section class="card stats" aria-label="Обзор">
+  <div class="metrics">
+    <div><span class="tile blue"><i data-icon="stack"></i></span><div>Всего событий<strong id="total"></strong></div></div>
+    <div><span class="tile green"><i data-icon="ok"></i></span><div>Успешные входы<strong id="ok"></strong></div></div>
+    <div><span class="tile orange"><i data-icon="fail"></i></span><div>Отказы во входе<strong id="fail"></strong></div></div>
+    <div><span class="tile red"><i data-icon="alert"></i></span><div>Требуют проверки<strong id="hits"></strong></div></div>
+  </div>
+  <div class="chartHead"><h2>Активность <span class="muted">· UTC</span></h2>
+    <div class="key"><span>Входы</span><span>Отказы</span></div>
+  </div>
+  <div id="chart" role="img" aria-label="Количество входов и отказов по времени"></div>
+</section>
+<div class="switches">
+  <div class="tabs">
+    <button id="alerts" aria-pressed="true">На проверку <b id="acount"></b></button>
+    <button id="events" aria-pressed="false">Все события <b id="ecount"></b></button>
+  </div>
+  <button id="tune"><i data-icon="sliders"></i><span id="rule"></span></button>
+</div>
+<section id="findings">
+  <div id="list" aria-label="Найденные серии"></div>
+  <article class="card" id="detail"></article>
+</section>
+<section class="card" id="all" hidden>
+  <div class="filter"><input type="search" id="search" placeholder="Поиск по имени, IP или узлу" aria-label="Поиск по событиям">
+    <select id="outcome" aria-label="Результат"><option value="any">Все результаты</option><option value="ok">Входы</option><option value="no">Отказы</option></select>
+  </div>
+  <div id="rows"></div>
+</section>
+</div>
+<footer><span><i data-icon="lock"></i>Файлы обрабатываются в браузере и никуда не отправляются.</span><span>LoginWatch 1.0</span></footer>
+</main>
+<div id="drop" hidden>Отпустите файл, чтобы открыть журнал</div>
+<dialog id="settings" aria-labelledby="settingsTitle"><form method="dialog" id="choose">
+  <div class="dialogHead"><h2 id="settingsTitle">Правило проверки</h2><button class="plain square" type="button" data-close aria-label="Закрыть"><i data-icon="x"></i></button></div>
+  <div class="formGrid"><label>Минимум отказов<input type="number" min="2" max="100" step="1" id="threshold" required></label>
+    <label>Период, минут<input type="number" min="1" max="1440" step="1" id="minutes" required></label></div>
+  <label class="check"><input id="byIp" type="checkbox">Учитывать только совпадающие IP</label>
+  <p>События группируются по учётной записи и целевому узлу. Успешный вход завершает серию. Если включена проверка IP, записи без адреса рассматриваются одной отдельной группой.</p>
+  <fieldset id="legacy"><legend>Время старых журналов SSH</legend>
+    <div class="formGrid"><label>Год начала<input id="year" type="number" min="1970" max="9998" required></label>
+      <label>Смещение от UTC<input id="offset" type="text" placeholder="+03:00" pattern="(\+|-)((0[0-9]|1[0-3]):[0-5][0-9]|14:00)" title="Например, +03:00" required></label></div>
+    <p>Только для строк без года и часового пояса. Укажите смещение сервера на дату события.</p>
+  </fieldset>
+  <div class="dialogButtons"><button id="defaults" type="button">Сбросить</button><button type="submit" class="primary">Применить</button></div>
+</form></dialog>
+<dialog id="help" aria-labelledby="helpTitle">
+  <div class="dialogHead"><h2 id="helpTitle">Как открыть журнал</h2><button class="plain square" data-close aria-label="Закрыть"><i data-icon="x"></i></button></div>
+  <p>Выберите один файл до 12 МБ или перетащите его в окно программы. Используйте журналы, которые вам разрешено анализировать.</p>
+  <h3>Windows · события 4624 и 4625</h3>
+  <p>В «Просмотре событий» (<code>eventvwr.msc</code>) откройте «Журналы Windows» → «Безопасность». В фильтре текущего журнала укажите коды <code>4624,4625</code> и нужный период. Сохраните отфильтрованный журнал в формате <b>XML</b>. Для чтения могут потребоваться права администратора. Файлы EVTX напрямую не поддерживаются.</p>
+  <h3>Linux · OpenSSH</h3>
+  <p>Откройте копию <code>auth.log</code>, <code>secure</code> или выгрузите записи SSH из systemd с часовым поясом.</p>
+  <pre>journalctl -u ssh -u sshd --since today -o short-iso --no-pager &gt; ssh.txt</pre>
+  <p>Учитываются строки sshd с Accepted и Failed. Для записей вида <code>Mar 12 09:00:24</code> уточните год и смещение в настройках правила.</p>
+  <h3>CSV · свой источник</h3>
+  <p>Минимальный заголовок и пример строки в UTF-8</p>
+  <pre>timestamp_utc,user_id,source_ip,result
+2026-03-12T09:00:24Z,demo,192.0.2.1,failure</pre>
+  <p>Результат — <code>success</code> или <code>failure</code>. Поля <code>source_ip</code>, <code>target_host</code>, <code>device_id</code> и <code>event_id</code> необязательны.</p>
+  <h3>Как читать результат</h3>
+  <p>Совпадение с правилом — повод для проверки. Сравните время, адреса и устройства с обычной активностью. Успех после отказов возможен, когда владелец вспомнил пароль. Отсутствие срабатываний не гарантирует безопасность.</p>
+  <p>Всё время показано в UTC. Отчёт JSON содержит имена и адреса из найденных серий. Храните его как конфиденциальный файл. Кнопка × возле отчёта закрывает журнал.</p>
+  <div class="dialogButtons"><button id="sampleFile"><i data-icon="download"></i>Скачать пример CSV</button><button data-close class="primary">Понятно</button></div>
+</dialog>
+<script>'use strict';
+// Input adapters share a small event schema. Only the XML adapter needs a DOM.
+const MAX_BYTES = 12 * 1024 * 1024;
+const MAX_RECORDS = 100000;
+
+function decodeLog(buffer) {
+  const b = new Uint8Array(buffer);
+  if (!b.length) throw Error('Файл пуст.');
+  if (b.length > MAX_BYTES) throw Error('Файл больше 12 МБ. Экспортируйте меньший период.');
+  if (b[0] === 69 && b[1] === 108 && b[2] === 102 && b[3] === 70) {
+    throw Error('Нужен экспорт событий в XML. Как его получить, показано в инструкции для Windows.');
+  }
+  let codec = 'utf-8';
+  if ((b[0] === 255 && b[1] === 254) || (b[0] === 60 && b[1] === 0)) codec = 'utf-16le';
+  if ((b[0] === 254 && b[1] === 255) || (b[0] === 0 && b[1] === 60)) codec = 'utf-16be';
+  let text;
+  try { text = new TextDecoder(codec, {fatal: true}).decode(buffer); }
+  catch { throw Error('Не удалось прочитать текст. Сохраните журнал в UTF-8 или UTF-16.'); }
+  if (text.includes('\0')) throw Error('Ожидается текстовый журнал, XML или CSV.');
+  return text;
+}
+
+// Parse only explicitly zoned timestamps. Reject invalid calendar dates.
+function instant(value) {
+  const m = /^(\d{4})-(\d\d)-(\d\d)[T ](\d\d):(\d\d):(\d\d)(?:\.(\d{1,9}))?(Z|[+-]\d\d:?\d\d)$/.exec(value);
+  if (!m || +m[1] < 1970 || +m[2] < 1 || +m[2] > 12 || +m[3] < 1 ||
+      +m[4] > 23 || +m[5] > 59 || +m[6] > 59) return NaN;
+  const time = Date.UTC(+m[1], +m[2]-1, +m[3], +m[4], +m[5], +m[6],
+                         +(m[7] || '').padEnd(3,'0').slice(0,3));
+  if (new Date(time).getUTCDate() !== +m[3]) return NaN;
+  if (m[8] === 'Z') return time;
+  const zone = m[8].replace(':','');
+  const h = +zone.slice(1,3), min = +zone.slice(3);
+  if (h > 14 || min > 59 || (h === 14 && min)) return NaN;
+  return time - (zone[0] === '-' ? -1 : 1) * (h * 60 + min) * 60000;
+}
+
+function csvRow(line, sep) {
+  const cells = [];
+  let val = '', quoted = false, closed = false;
+  for (let i=0; i<line.length; i++) {
+    const ch = line[i];
+    if (quoted) {
+      if (ch !== '"') val += ch;
+      else if (line[i+1] === '"') { val += '"'; i++; }
+      else { quoted = false; closed = true; }
+    } else if (ch === sep) {
+      cells.push(val.trim());
+      if (cells.length > 100) return null;
+      val = ''; closed = false;
+    } else if (ch === '"' && val === '' && !closed) quoted = true;
+    else if (ch === '"' || (closed && ch.trim())) return null;
+    else val += ch;
+  }
+  return quoted ? null : cells.concat(val.trim());
+}
+
+function parseCSV(lines, out) {
+  out.format = 'CSV';
+  const sep = lines[0].includes(';') ? ';' : ',';
+  const cols = csvRow(lines[0], sep)?.map(name => name.toLowerCase());
+  if (!cols || new Set(cols).size !== cols.length ||
+      !['timestamp_utc','user_id','result'].every(key => cols.includes(key))) {
+    throw Error('В заголовке CSV нужны timestamp_utc, user_id и result. Пример есть в инструкции.');
+  }
+  for (let i=1; i<lines.length; i++) {
+    if (!lines[i].trim()) continue;
+    const row = lines[i].length <= 16384 && csvRow(lines[i],sep);
+    if (!row || row.length !== cols.length) { out.bad++; continue; }
+    const field = key => row[cols.indexOf(key)] || '';
+    const status = field('result').toLowerCase();
+    if (status !== 'success' && status !== 'failure') { out.bad++; continue; }
+    add(out, {
+      time: instant(field('timestamp_utc')), user: field('user_id'),
+      ip: field('source_ip'), device: field('device_id'), host: field('target_host'),
+      ref: field('event_id') || String(i+1), method:'', success:status === 'success'
+    });
+  }
+}
+
+function add(out, event) {
+  const fields = [event.user,event.ip,event.host,event.device,event.ref,event.method];
+  if (!Number.isFinite(event.time) || !event.user || event.user === '-' ||
+      fields.some(s => s.length > 512 || /[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/.test(s))) {
+    out.bad++;
+    return;
+  }
+  if (event.ip === '-') event.ip = '';
+  event.ip = event.ip.replace(/^::ffff:(?=\d+\.)/i,'').toLowerCase();
+  if (event.device === '-') event.device = '';
+  out.events.push(event);
+}
+
+function parseWindows(text, out) {
+  if (/<!DOCTYPE|<!ENTITY/i.test(text)) throw Error('XML с DTD или объявлениями сущностей не поддерживается.');
+  const doc = new DOMParser().parseFromString(text, 'application/xml');
+  if (doc.getElementsByTagNameNS('*','parsererror').length) {
+    throw Error('Некорректный XML. Экспортируйте выбранные события из журнала «Безопасность».');
+  }
+  const items = doc.getElementsByTagNameNS('*','Event');
+  if (items.length > MAX_RECORDS) throw Error('Выберите до 100 000 записей.');
+  out.format = 'Windows';
+  const child = (el,key) => el?.getElementsByTagNameNS('*',key)[0];
+  const val = (el,key) => child(el,key)?.textContent.trim() || '';
+  for (let i=0; i<items.length; i++) {
+    const e = items[i], sys = child(e,'System');
+    const id = val(sys,'EventID');
+    const provider = child(sys,'Provider')?.getAttribute('Name');
+    if (!['4624','4625'].includes(id) || (provider && provider !== 'Microsoft-Windows-Security-Auditing')) {
+      out.ignored++; continue;
+    }
+    const data = Object.create(null);
+    const group = child(e,'EventData');
+    if (group) for (const d of group.getElementsByTagNameNS('*','Data')) {
+      data[d.getAttribute('Name')] = d.textContent.trim();
+    }
+    const domain = data.TargetDomainName;
+    const prefix = domain && domain !== '-' ? domain + '\\' : '';
+    const login = data.TargetUserName;
+    add(out, {
+      time:instant(child(sys,'TimeCreated')?.getAttribute('SystemTime') || ''),
+      user:login && login !== '-' ? prefix + login : '',
+      ip:data.IpAddress || '', host:val(sys,'Computer'), device:data.WorkstationName || '',
+      method:id + (data.LogonType ? ' · тип ' + data.LogonType : ''),
+      ref:val(sys,'EventRecordID') || String(i+1), success:id === '4624'
+    });
+  }
+}
+
+function parseSSH(lines,out,options) {
+  out.format = 'SSH';
+  const months = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+  let year = Number(options.year), prevMonth = 0;
+  const stamp = /^(\d{4}-\d\d-\d\d[T ]\d\d:\d\d:\d\d(?:\.\d{1,9})?(?:Z|[+-]\d\d:?\d\d))\s+(\S+)$/;
+  const legacy = /^([A-Z][a-z]{2})\s+(\d{1,2})\s+(\d\d:\d\d:\d\d)\s+(\S+)$/;
+  for (let i=0; i<lines.length; i++) {
+    const line = lines[i].trim();
+    if (!line) continue;
+    if (line.length>16384) { out.bad++; continue; }
+    const m = /\s+sshd(?:-session)?(?:\[\d+\])?:\s+(Accepted|Failed)\s+(\S+)\s+for\s+(?:invalid user\s+)?(.+?)\s+from\s+(\S+)\s+port\s+\d+\b/.exec(line);
+    if (!m) {
+      if (/sshd(?:-session)?(?:\[\d+\])?:\s+(?:Accepted|Failed)\b/.test(line)) out.bad++;
+      else out.ignored++;
+      continue;
+    }
+    const header = line.slice(0,m.index);
+    const iso = stamp.exec(header), old = legacy.exec(header);
+    let time, host;
+    if (iso) { time=instant(iso[1]); host=iso[2]; }
+    else if (old) {
+      out.legacy = true;
+      const month = months.indexOf(old[1])+1;
+      if (prevMonth === 12 && month === 1) year++;
+      prevMonth = month;
+      time = instant(year+'-'+String(month).padStart(2,'0')+'-'+old[2].padStart(2,'0')+'T'+old[3]+options.offset);
+      host=old[4];
+    } else { out.bad++; continue; }
+    add(out,{time,host,user:m[3],ip:m[4],device:'',ref:String(i+1),method:m[2],success:m[1]==='Accepted'});
+  }
+}
+
+function parseLog(text, options = {}) {
+  const out = {format:'',events:[],ignored:0,bad:0,legacy:false};
+  text = text.trim();
+  if (!text) throw Error('Журнал пуст.');
+  if (text.startsWith('<')) parseWindows(text,out);
+  else {
+    const lines = text.split(/\r\n?|\n/);
+    if (lines.length > MAX_RECORDS+1) throw Error('Выберите до 100 000 строк.');
+    if (/timestamp_utc|^"?event_id"?[,;]|^"?user_id"?[,;]/i.test(lines[0]) || options.csv)
+      parseCSV(lines,out);
+    else parseSSH(lines,out,{year:new Date().getUTCFullYear(),offset:'+00:00',...options});
+  }
+  if (!out.events.length) throw Error('Нет распознанных входов. Проверьте формат и даты. Пропущено строк или событий: '+(out.bad+out.ignored)+'.');
+  // Event Viewer commonly saves newest first. Equal timestamps preserve file order.
+  out.events.sort((a,b)=>a.time-b.time);
+  return out;
+}
+
+// For each user and target, keep a rolling failure window since the last success.
+// A burst yields one finding: a qualifying success, otherwise the densest window.
+function detect(log, threshold=3, minutes=5, byIp=false) {
+  if (!Number.isInteger(threshold) || threshold<2 || threshold>100 ||
+      !Number.isInteger(minutes) || minutes<1 || minutes>1440) throw Error('Проверьте параметры правила.');
+  const width = minutes*60000, groups = new Map(), findings = [];
+  function finish(state,success) {
+    if (success && state.all.length-state.first >= threshold) {
+      const items=state.all.slice(state.first);
+      items.push(success);
+      findings.push({kind:'login',items,time:success.time,count:items.length-1});
+    } else if (state.peak>=threshold) {
+      const items=state.all.slice(state.start,state.start+state.peak);
+      findings.push({kind:'burst',items,time:items.at(-1).time,count:items.length});
+    }
+  }
+  const norm=s=>log.format==='Windows' ? s.toLowerCase() : s;
+  for (const e of log.events) {
+    const key=JSON.stringify([norm(e.host),norm(e.user),byIp ? e.ip : '']);
+    let state=groups.get(key);
+    if (state && e.time-state.all.at(-1).time>width) {
+      finish(state,null);
+      groups.delete(key);
+      state=null;
+    }
+    if (!state && e.success) continue;
+    if (!state) {
+      state={all:[],first:0,peak:0,start:0};
+      groups.set(key,state);
+    }
+    while (state.first < state.all.length && state.all[state.first].time<e.time-width) state.first++;
+    if (e.success) {
+      finish(state,e);
+      groups.delete(key);
+    } else {
+      state.all.push(e);
+      const n=state.all.length-state.first;
+      if (n>state.peak) { state.peak=n; state.start=state.first; }
+    }
+  }
+  for (const state of groups.values()) finish(state,null);
+  return findings.sort((a,b)=>a.kind===b.kind ? b.time-a.time : a.kind==='login' ? -1 : 1);
+}
+
+if (typeof module !== 'undefined') module.exports={instant,parseLog,decodeLog,detect};
+const SAMPLE = "event_id,timestamp_utc,user_id,source_ip,device_id,result\nE01,2026-03-12T09:00:00Z,user_12,192.0.2.14,laptop_12,success\nE02,2026-03-12T09:00:10Z,user_28,192.0.2.35,laptop_28,failure\nE03,2026-03-12T09:00:24Z,user_17,203.0.113.91,unknown,failure\nE04,2026-03-12T09:00:46Z,user_41,198.51.100.8,phone_41,failure\nE05,2026-03-12T09:01:11Z,user_17,203.0.113.91,unknown,failure\nE06,2026-03-12T09:01:24Z,user_41,198.51.100.8,phone_41,success\nE07,2026-03-12T09:01:40Z,user_33,192.0.2.14,laptop_33,success\nE08,2026-03-12T09:02:14Z,user_17,203.0.113.91,unknown,failure\nE09,2026-03-12T09:02:52Z,user_12,192.0.2.14,phone_12,success\nE10,2026-03-12T09:03:20Z,user_28,192.0.2.35,laptop_28,failure\nE11,2026-03-12T09:03:42Z,user_17,203.0.113.91,unknown,success\nE12,2026-03-12T09:03:56Z,user_40,198.51.100.8,laptop_40,failure\nE13,2026-03-12T09:04:35Z,user_33,192.0.2.14,phone_33,success\nE14,2026-03-12T09:04:50Z,user_40,198.51.100.8,laptop_40,failure\nE15,2026-03-12T09:05:20Z,user_40,198.51.100.8,laptop_40,failure\nE16,2026-03-12T09:05:55Z,user_41,198.51.100.8,phone_41,success\nE17,2026-03-12T09:06:50Z,user_28,192.0.2.35,laptop_28,failure\nE18,2026-03-12T09:07:00Z,user_28,192.0.2.35,laptop_28,success\nE19,2026-03-12T09:07:29Z,user_12,192.0.2.14,laptop_12,success\nE20,2026-03-12T09:08:19Z,user_33,192.0.2.14,phone_33,success";
+const $ = id => document.getElementById(id);
+const paths = {
+  upload:'M12 16V3m-5 5 5-5 5 5M4 14v5q0 2 2 2h12q2 0 2-2v-5',
+  download:'M12 3v13m-5-5 5 5 5-5M4 16v3q0 2 2 2h12q2 0 2-2v-3',
+  lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3',
+  book:'M12 6q-4-3-10-2v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15',
+  x:'M6 6l12 12M18 6 6 18',
+  ok:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M7 12l3.5 3.5 6.5-7',
+  fail:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9l6 6m0-6-6 6',
+  stack:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
+  alert:'M10.3 4a2 2 0 0 1 3.4 0l8.4 14a2 2 0 0 1-1.7 3H3.6a2 2 0 0 1-1.7-3zM12 9v4m0 4h.01',
+  sliders:'M3 7h3m5 0h10M3 17h10m5 0h3M6 7a2.5 2.5 0 1 1 5 0 2.5 2.5 0 1 1-5 0m7 10a2.5 2.5 0 1 1 5 0 2.5 2.5 0 1 1-5 0',
+  info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v6m0-10h.01',
+  timer:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2'
+};
+function node(tag, cls, value) {
+  const el=document.createElement(tag);
+  if (cls) el.className=cls;
+  if (value !== undefined) el.textContent=value;
+  return el;
+}
+function svg(tag, attrs, parent, value) {
+  const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for (const [k,v] of Object.entries(attrs)) el.setAttribute(k,v);
+  if (value !== undefined) el.textContent=value;
+  parent.append(el);
+  return el;
+}
+function icon(name,el=node('i')) {
+  const box=svg('svg',{viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':1.9,'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'},el);
+  svg('path',{d:paths[name]},box);
+  return el;
+}
+for (const el of document.querySelectorAll('[data-icon]')) icon(el.dataset.icon,el);
+
+const num=n=>n.toLocaleString('ru-RU');
+const iso=t=>new Date(t).toISOString();
+const clock=t=>iso(t).slice(11,19);
+const day=t=>new Date(t).toLocaleDateString('ru-RU',{timeZone:'UTC'});
+const short=t=>iso(t).slice(11,16);
+const stamp=t=>day(t)+' '+clock(t);
+const countText=n=>num(n)+' '+(n%100>=11 && n%100<=14 ? 'отказов' :
+  n%10===1 ? 'отказ' : n%10>=2 && n%10<=4 ? 'отказа' : 'отказов');
+function defaults() {
+  const offset=-new Date().getTimezoneOffset();
+  return {threshold:3,minutes:5,byIp:false,year:new Date().getFullYear(),
+    offset:(offset<0?'-':'+')+String(Math.floor(Math.abs(offset)/60)).padStart(2,'0')+':'+String(Math.abs(offset)%60).padStart(2,'0')};
+}
+let rule=defaults(), log=null, findings=[], active=0, shown=0, inputText='', fileName='', isDemo=false, ticket=0;
+
+function drawChart() {
+  if (!log) return;
+  const root=$('chart'), w=root.clientWidth, h=root.clientHeight;
+  if (!w) return;
+  root.replaceChildren();
+  const data=log.events, first=data[0].time, last=data.at(-1).time;
+  const maxBars = Math.max(10, Math.floor(w/23));
+  const options=[1,2,5,10,15,30,60,120,180,360,720,1440,2880,10080,43200,129600,525600];
+  const step=(options.find(m=> (last-first)/(60000*m) < maxBars) || Math.ceil((last-first)/60000/maxBars))*60000;
+  const start=Math.floor(first/step)*step;
+  const bins=Array.from({length:Math.floor((last-start)/step)+1},()=>[0,0]);
+  for(const e of data) bins[Math.floor((e.time-start)/step)][e.success ? 0 : 1]++;
+  const high=Math.max(2,...bins.map(b=>b[0]+b[1]));
+  const rows=high<=4 ? high : 4, cap=Math.ceil(high/rows)*rows;
+  const left=String(cap).length*7+14, base=h-25, dy=(base-9)/cap, width=w-left-3, cell=width/bins.length;
+  const chart=svg('svg',{viewBox:'0 0 '+w+' '+h},root);
+  for(let i=0;i<=rows;i++){
+    const n=i*cap/rows,y=base-dy*n;
+    svg('line',{x1:left,y1:y,x2:w,y2:y,stroke:'#e1e9e9','stroke-dasharray':i?'4 4':'0'},chart);
+    svg('text',{x:left-10,y:y+4,'text-anchor':'end'},chart,n);
+  }
+  const days=day(start)!==day(last), textWidth=step>=86400000?72:days?86:44;
+  const stride=Math.ceil(textWidth/cell);
+  bins.forEach(([ok,fail],i)=>{
+    const x=left+cell*(i+.5),bw=Math.min(48,cell*.50),t=start+i*step;
+    const g=svg('g',{},chart);
+    svg('title',{},g,stamp(t)+' — '+stamp(t+step-1)+' UTC · Входы: '+ok+' · Отказы: '+fail);
+    svg('rect',{x:x-cell/2,y:5,width:cell,height:base-5,fill:'transparent'},g);
+    const y=base-(ok+fail)*dy;
+    if(ok) svg('rect',{x:x-bw/2,y:base-ok*dy,width:bw,height:ok*dy,rx:Math.min(4,dy*ok/3),fill:'var(--teal)'},g);
+    if(fail) svg('rect',{x:x-bw/2,y,width:bw,height:Math.max(.5,fail*dy-(ok?2:0)),rx:Math.min(4,dy*fail/3),fill:'var(--orange)'},g);
+    if(i%stride===0 && (i===0 || left+width-x>textWidth/2-5 || stride===1)){
+      const label=step>=86400000 ? day(t).slice(0,5) : days ? day(t).slice(0,5)+' '+short(t) : short(t);
+      svg('text',{x:Math.min(w-textWidth/2,Math.max(textWidth/2,x)),y:h-4,'text-anchor':'middle'},chart,label);
+    }
+  });
+}
+new ResizeObserver(drawChart).observe($('chart'));
+
+function makeTable(root,data,page=0,detail=false) {
+  root.replaceChildren();
+  if (!data.length) { root.append(node('p','blank','Событий по этому запросу нет.')); return; }
+  const limit=detail?8:25;
+  const slice=data.slice(page*limit,(page+1)*limit);
+  const fields=[
+    ['Время UTC',e=>day(data[0].time)===day(data.at(-1).time) && detail ? clock(e.time):stamp(e.time)],
+    ['Результат',e=>e.success ? 'Вход':'Отказ'],
+    ...(!detail?[['Пользователь',e=>e.user]]:[]),
+    ['IP-адрес',e=>e.ip],
+    ['Устройство',e=>e.device],['Узел',e=>e.host],['Метод / код',e=>e.method],['ID / строка',e=>e.ref]
+  ].filter(([name,get])=> !['Устройство','Узел','Метод / код'].includes(name) || slice.some(get));
+  const table=node('table'), tr=table.createTHead().insertRow();
+  fields.forEach(([name])=>tr.append(node('th','',name)));
+  const body=table.createTBody();
+  for (const e of slice) {
+    const row=body.insertRow();
+    fields.forEach(([name,get])=>{
+      const cell=row.insertCell(), value=get(e) || '—';
+      if(name==='Результат') cell.append(node('span',e.success?'res':'res no',value));
+      else { cell.textContent=value; if(name==='IP-адрес') cell.className='code'; }
+      cell.title=name==='Время UTC'?iso(e.time):value;
+    });
+  }
+  const wrap=node('div','tableWrap');
+  wrap.append(table); root.append(wrap);
+  if(data.length>limit) {
+    const pager=node('div','pager');
+    pager.append(node('span','',num(page*limit+1)+'–'+num(page*limit+slice.length)+' из '+num(data.length)));
+    for (const dir of [-1,1]) {
+      const btn=node('button','',dir<0?'Назад':'Далее');
+      btn.disabled=page+dir<0 || (page+dir)*limit>=data.length;
+      btn.onclick=()=>makeTable(root,data,page+dir,detail);
+      pager.append(btn);
+    }
+    root.append(pager);
+  }
+}
+function filterEvents() {
+  if(!log) return;
+  const query=$('search').value.trim().toLowerCase(), mode=$('outcome').value;
+  makeTable($('rows'),log.events.filter(e=>(mode==='any' || (mode==='ok')===e.success) &&
+    (!query || [e.user,e.ip,e.device,e.host,e.ref,e.method].some(v=>v.toLowerCase().includes(query)))));
+}
+function displayTab(all) {
+  $('findings').hidden=all;
+  $('all').hidden=!all;
+  $('alerts').setAttribute('aria-pressed',String(!all));
+  $('events').setAttribute('aria-pressed',String(all));
+  if(all) filterEvents();
+}
+$('events').onclick=()=>displayTab(true);
+$('alerts').onclick=()=>displayTab(false);
+$('search').oninput=filterEvents;
+$('outcome').onchange=filterEvents;
+
+function select(index) {
+  active=index;
+  for (const el of $('list').querySelectorAll('[data-index]')) el.setAttribute('aria-pressed',String(+el.dataset.index===active));
+  const item=findings[index], box=$('detail');
+  box.replaceChildren();
+  if(!item) {
+    box.classList.add('blank');
+    box.append(icon('ok'),node('h2','','Совпадений с правилом нет'),
+      node('p','','Проверьте период журнала, число пропущенных записей и выбранный порог.'));
+    return;
+  }
+  box.classList.remove('blank');
+  const login=item.kind==='login', group=item.items, last=group.at(-1);
+  const head=node('div','detailHead');
+  head.append(node('h2','',last.user),node('span','tag '+(login?'red':'orange'),login?'Вход после отказов':'Серия отказов'));
+  const client=group.every(e=>e.ip && e.ip===last.ip);
+  const span=day(group[0].time)===day(last.time)
+    ? day(last.time)+' · '+clock(group[0].time)+'–'+clock(last.time)
+    : stamp(group[0].time)+' – '+stamp(last.time);
+  const description=countText(item.count)+(login?' и успешный вход':'')+' · '+span+' UTC';
+  const tbl=node('div'), recommendation=node('div','recommend');
+  const advice=login ?
+    'Уточните у владельца, узнаёт ли он этот вход. Проверьте устройство и события после входа.':
+    'Проверьте, не связан ли отказ с устаревшим паролем или настройкой службы. Сверьте события с владельцем учётной записи.';
+  const context=client ? '' : group.some(e=>!e.ip) ? 'Часть адресов неизвестна. ' : 'В серии разные IP-адреса. ';
+  recommendation.append(icon('info'),node('span','',context+advice));
+  box.append(head,node('p','',description),tbl,recommendation);
+  makeTable(tbl,group,0,true);
+}
+function moreFindings() {
+  $('more')?.remove();
+  const end=Math.min(shown+40,findings.length);
+  for(;shown<end;shown++) {
+    const i=shown,item=findings[i],last=item.items.at(-1),login=item.kind==='login';
+    const b=node('button'), title=node('div','entryHead');
+    b.dataset.index=i;
+    b.setAttribute('aria-pressed',String(i===active));
+    title.append(icon(login?'alert':'timer',node('i',login?'red':'orange')),
+      node('span','',login?'Вход после отказов':'Серия отказов'),node('time','',short(item.time)));
+    const addr=item.items.every(e=>e.ip===last.ip) ? (last.ip||'IP неизвестен'):'Разные адреса';
+    b.append(title,node('span','who',last.user),node('span','sub',addr+' · '+countText(item.count)));
+    b.title=stamp(item.time)+' UTC'+(last.host?' · '+last.host:'');
+    b.onclick=()=>{select(i); if(window.innerWidth<=760) $('detail').scrollIntoView({block:'nearest'});};
+    $('list').append(b);
+  }
+  if(shown<findings.length) {
+    const more=node('button','','Показать ещё');
+    more.id='more'; more.onclick=moreFindings; $('list').append(more);
+  }
+}
+
+function refresh() {
+  $('dash').hidden=false; $('empty').hidden=true;
+  $('demo').hidden=!isDemo;
+  $('filename').textContent=fileName; $('filename').title=fileName;
+  const data=log.events, n=data.length;
+  const first=data[0].time,last=data.at(-1).time;
+  $('period').textContent=log.format+' · '+stamp(first)+' – '+(day(first)===day(last)?clock(last):stamp(last))+' UTC';
+  const ok=data.reduce((sum,e)=>sum+Number(e.success),0);
+  findings=detect(log,rule.threshold,rule.minutes,rule.byIp);
+  for(const [id,value] of Object.entries({total:n,ok,fail:n-ok,hits:findings.length,acount:findings.length,ecount:n})) $(id).textContent=num(value);
+  $('rule').textContent=countText(rule.threshold)+' за '+rule.minutes+' мин'+(rule.byIp?' · один IP':'');
+  const notes=[];
+  if(log.legacy) notes.push('В строках SSH без года применены '+rule.year+' г. и UTC'+rule.offset+'. При необходимости измените их в настройках правила.');
+  if(log.bad) notes.push('Некорректных записей пропущено: '+num(log.bad)+'.');
+  if(log.ignored) notes.push('Других событий пропущено: '+num(log.ignored)+'.');
+  $('notice').hidden=!notes.length; $('notice').textContent=notes.join(' ');
+  $('list').replaceChildren(); $('list').scrollTop=0; $('list').hidden=!findings.length;
+  $('findings').style.gridTemplateColumns=findings.length?'':'1fr';
+  shown=0;active=0; moreFindings(); select(0); drawChart();
+  $('rows').replaceChildren();$('search').value='';$('outcome').value='any';displayTab(false);
+}
+function warn(msg) {
+  $('message').textContent=msg;
+  $('message').hidden=!msg;
+  if(msg) $('message').scrollIntoView({block:'nearest'});
+}
+function loadLog(text,name,demo=false) {
+  const parsed=parseLog(text,{...rule,csv:/\.csv$/i.test(name)});
+  inputText=text; fileName=name; isDemo=demo; log=parsed;
+  warn(''); refresh();
+}
+function resetLog() {
+  ticket++;
+  log=null; inputText=''; fileName=''; findings=[]; isDemo=false;
+  for (const id of ['filename','period','notice','rows','detail','list','chart','total','ok','fail','hits','acount','ecount']) $(id).replaceChildren();
+  $('filename').title=''; $('search').value=''; $('file').value='';
+  $('dash').hidden=true; $('empty').hidden=false;warn('');
+}
+async function openFile(file) {
+  if(!file) return;
+  resetLog();
+  const id=ticket;
+  try {
+    if(file.size>MAX_BYTES) throw Error('Размер файла превышает 12 МБ. Выберите меньший период.');
+    const bytes=await file.arrayBuffer();
+    if(ticket!==id) return;
+    loadLog(decodeLog(bytes),file.name);
+  } catch(e) { if(ticket===id) warn('Файл не открыт. '+e.message); }
+}
+function sample() {
+  ticket++; rule=defaults();
+  loadLog(SAMPLE,'login-events-training.csv',true);
+}
+$('clear').onclick=resetLog;
+$('sample').onclick=sample;
+$('openEmpty').onclick=$('pick').onclick=()=>$('file').click();
+$('file').onchange=()=>openFile($('file').files[0]);
+document.ondragover=e=>{e.preventDefault(); if(!document.querySelector('dialog[open]')) $('drop').hidden=false;};
+document.ondragleave=e=>{if(!e.relatedTarget) $('drop').hidden=true;};
+document.ondrop=e=>{
+  e.preventDefault();$('drop').hidden=true;
+  if(document.querySelector('dialog[open]')) return;
+  if(e.dataTransfer.files.length!==1) {warn('Перетащите один файл.');return;}
+  openFile(e.dataTransfer.files[0]);
+};
+function fillForm(r) {
+  for(const key of ['threshold','minutes','year','offset']) $(key).value=r[key];
+  $('byIp').checked=r.byIp;
+}
+$('guideBtn').onclick=()=>$('help').showModal();
+$('tune').onclick=()=>{
+  fillForm(rule);
+  $('legacy').hidden=!log.legacy;
+  $('settings').showModal();
+};
+$('defaults').onclick=()=>fillForm(defaults());
+$('choose').onsubmit=e=>{
+  e.preventDefault();
+  const next={threshold:+$('threshold').value,minutes:+$('minutes').value,
+    byIp:$('byIp').checked,year:+$('year').value,offset:$('offset').value};
+  $('settings').close();
+  try {
+    if(log.legacy) log=parseLog(inputText,next);
+    rule=next;warn('');refresh();
+  } catch(err) {warn(err.message);}
+};
+document.querySelectorAll('[data-close]').forEach(e=>e.onclick=()=>e.closest('dialog').close());
+function saveFile(name,type,content) {
+  const uri=URL.createObjectURL(new Blob([content],{type}));
+  const link=node('a');
+  link.href=uri; link.download=name;
+  document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(uri),30000);
+}
+$('sampleFile').onclick=()=>saveFile('login-events-training.csv','text/csv;charset=utf-8',SAMPLE+'\n');
+$('download').onclick=()=>{
+  if (!log) return;
+  const report={application:'LoginWatch 1.0',createdAt:iso(Date.now()),demo:isDemo,
+    source:fileName,format:log.format,rule,notes:'Times in UTC. Rule matches require human review.',
+    counts:{accepted:log.events.length,success:log.events.filter(e=>e.success).length,
+      failure:log.events.filter(e=>!e.success).length,malformed:log.bad,unrelated:log.ignored,findings:findings.length},
+    range:[iso(log.events[0].time),iso(log.events.at(-1).time)],
+    findings:findings.map(f=>({type:f.kind==='login'?'success_after_failures':'failure_burst',
+      failures:f.count,events:f.items.map(e=>({...e,time:iso(e.time)}))}))};
+  saveFile('LoginWatch-'+(isDemo?'demo-':'')+iso(Date.now()).slice(0,10)+'.json','application/json',JSON.stringify(report,null,2));
+};
+sample();</script>
+</body></html>

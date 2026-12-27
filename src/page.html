@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-@@HASH@@'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>LoginWatch · Анализ входов</title>
+<style>@@CSS@@</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="brand"><svg viewBox="0 0 36 38" width="36" height="38" aria-hidden="true"><path fill="#057462" d="M18 1 34 7v11c0 9-9 16-16 19C11 34 2 27 2 18V7Z"/><path d="M6 19h6l4-9 4.5 16 3.5-9 3 2h3" stroke="#fff" fill="none" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg>LoginWatch</div>
+  <span class="privacy"><i data-icon="lock"></i>Локальный режим</span>
+  <button class="plain" id="guideBtn"><i data-icon="book"></i>Инструкция</button>
+  <button class="primary" id="pick"><i data-icon="upload"></i>Открыть журнал</button>
+  <input type="file" id="file" hidden>
+</div></header>
+<main class="wrap">
+<noscript>Для работы LoginWatch откройте файл в браузере с включённым JavaScript.</noscript>
+<section id="message" hidden role="alert"></section>
+<div id="empty" class="card blank" hidden>
+  <i data-icon="upload"></i><h1>Откройте журнал входов</h1>
+  <p>Перетащите файл сюда или выберите его на компьютере.<br>Windows XML, Linux SSH или CSV до 12 МБ.</p>
+  <button class="primary" id="openEmpty">Выбрать файл</button>
+  <button id="sample">Учебный пример</button>
+</div>
+<div id="dash">
+<div class="intro">
+  <div><div class="heading"><h1>Анализ входов</h1><span id="demo">Учебный пример</span></div>
+    <div id="source"><span id="filename"></span><span id="period"></span></div>
+  </div>
+  <div class="actions">
+    <button id="download"><i data-icon="download"></i>Скачать отчёт</button>
+    <button class="square" id="clear" title="Закрыть журнал" aria-label="Закрыть журнал"><i data-icon="x"></i></button>
+  </div>
+</div>
+<div id="notice" hidden></div>
+<section class="card stats" aria-label="Обзор">
+  <div class="metrics">
+    <div><span class="tile blue"><i data-icon="stack"></i></span><div>Всего событий<strong id="total"></strong></div></div>
+    <div><span class="tile green"><i data-icon="ok"></i></span><div>Успешные входы<strong id="ok"></strong></div></div>
+    <div><span class="tile orange"><i data-icon="fail"></i></span><div>Отказы во входе<strong id="fail"></strong></div></div>
+    <div><span class="tile red"><i data-icon="alert"></i></span><div>Требуют проверки<strong id="hits"></strong></div></div>
+  </div>
+  <div class="chartHead"><h2>Активность <span class="muted">· UTC</span></h2>
+    <div class="key"><span>Входы</span><span>Отказы</span></div>
+  </div>
+  <div id="chart" role="img" aria-label="Количество входов и отказов по времени"></div>
+</section>
+<div class="switches">
+  <div class="tabs">
+    <button id="alerts" aria-pressed="true">На проверку <b id="acount"></b></button>
+    <button id="events" aria-pressed="false">Все события <b id="ecount"></b></button>
+  </div>
+  <button id="tune"><i data-icon="sliders"></i><span id="rule"></span></button>
+</div>
+<section id="findings">
+  <div id="list" aria-label="Найденные серии"></div>
+  <article class="card" id="detail"></article>
+</section>
+<section class="card" id="all" hidden>
+  <div class="filter"><input type="search" id="search" placeholder="Поиск по имени, IP или узлу" aria-label="Поиск по событиям">
+    <select id="outcome" aria-label="Результат"><option value="any">Все результаты</option><option value="ok">Входы</option><option value="no">Отказы</option></select>
+  </div>
+  <div id="rows"></div>
+</section>
+</div>
+<footer><span><i data-icon="lock"></i>Файлы обрабатываются в браузере и никуда не отправляются.</span><span>LoginWatch 1.0</span></footer>
+</main>
+<div id="drop" hidden>Отпустите файл, чтобы открыть журнал</div>
+<dialog id="settings" aria-labelledby="settingsTitle"><form method="dialog" id="choose">
+  <div class="dialogHead"><h2 id="settingsTitle">Правило проверки</h2><button class="plain square" type="button" data-close aria-label="Закрыть"><i data-icon="x"></i></button></div>
+  <div class="formGrid"><label>Минимум отказов<input type="number" min="2" max="100" step="1" id="threshold" required></label>
+    <label>Период, минут<input type="number" min="1" max="1440" step="1" id="minutes" required></label></div>
+  <label class="check"><input id="byIp" type="checkbox">Учитывать только совпадающие IP</label>
+  <p>События группируются по учётной записи и целевому узлу. Успешный вход завершает серию. Если включена проверка IP, записи без адреса рассматриваются одной отдельной группой.</p>
+  <fieldset id="legacy"><legend>Время старых журналов SSH</legend>
+    <div class="formGrid"><label>Год начала<input id="year" type="number" min="1970" max="9998" required></label>
+      <label>Смещение от UTC<input id="offset" type="text" placeholder="+03:00" pattern="(\+|-)((0[0-9]|1[0-3]):[0-5][0-9]|14:00)" title="Например, +03:00" required></label></div>
+    <p>Только для строк без года и часового пояса. Укажите смещение сервера на дату события.</p>
+  </fieldset>
+  <div class="dialogButtons"><button id="defaults" type="button">Сбросить</button><button type="submit" class="primary">Применить</button></div>
+</form></dialog>
+<dialog id="help" aria-labelledby="helpTitle">
+  <div class="dialogHead"><h2 id="helpTitle">Как открыть журнал</h2><button class="plain square" data-close aria-label="Закрыть"><i data-icon="x"></i></button></div>
+  <p>Выберите один файл до 12 МБ или перетащите его в окно программы. Используйте журналы, которые вам разрешено анализировать.</p>
+  <h3>Windows · события 4624 и 4625</h3>
+  <p>В «Просмотре событий» (<code>eventvwr.msc</code>) откройте «Журналы Windows» → «Безопасность». В фильтре текущего журнала укажите коды <code>4624,4625</code> и нужный период. Сохраните отфильтрованный журнал в формате <b>XML</b>. Для чтения могут потребоваться права администратора. Файлы EVTX напрямую не поддерживаются.</p>
+  <h3>Linux · OpenSSH</h3>
+  <p>Откройте копию <code>auth.log</code>, <code>secure</code> или выгрузите записи SSH из systemd с часовым поясом.</p>
+  <pre>journalctl -u ssh -u sshd --since today -o short-iso --no-pager &gt; ssh.txt</pre>
+  <p>Учитываются строки sshd с Accepted и Failed. Для записей вида <code>Mar 12 09:00:24</code> уточните год и смещение в настройках правила.</p>
+  <h3>CSV · свой источник</h3>
+  <p>Минимальный заголовок и пример строки в UTF-8</p>
+  <pre>timestamp_utc,user_id,source_ip,result
+2026-03-12T09:00:24Z,demo,192.0.2.1,failure</pre>
+  <p>Результат — <code>success</code> или <code>failure</code>. Поля <code>source_ip</code>, <code>target_host</code>, <code>device_id</code> и <code>event_id</code> необязательны.</p>
+  <h3>Как читать результат</h3>
+  <p>Совпадение с правилом — повод для проверки. Сравните время, адреса и устройства с обычной активностью. Успех после отказов возможен, когда владелец вспомнил пароль. Отсутствие срабатываний не гарантирует безопасность.</p>
+  <p>Всё время показано в UTC. Отчёт JSON содержит имена и адреса из найденных серий. Храните его как конфиденциальный файл. Кнопка × возле отчёта закрывает журнал.</p>
+  <div class="dialogButtons"><button id="sampleFile"><i data-icon="download"></i>Скачать пример CSV</button><button data-close class="primary">Понятно</button></div>
+</dialog>
+<script>@@SCRIPT@@</script>
+</body></html>

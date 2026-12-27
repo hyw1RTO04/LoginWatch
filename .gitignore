@@ -1,0 +1,6 @@
+*.evtx
+*.log
+*.csv
+*.xml
+*.json
+!samples/*

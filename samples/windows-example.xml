@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Events>
+  <Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
+    <System>
+      <Provider Name="Microsoft-Windows-Security-Auditing"/>
+      <EventID>4624</EventID>
+      <TimeCreated SystemTime="2026-03-12T09:04:00.1234567Z"/>
+      <EventRecordID>404</EventRecordID>
+      <Channel>Security</Channel>
+      <Computer>training-pc</Computer>
+    </System>
+    <EventData>
+      <Data Name="TargetUserName">demo</Data>
+      <Data Name="TargetDomainName">LAB</Data>
+      <Data Name="LogonType">10</Data>
+      <Data Name="IpAddress">::ffff:192.0.2.42</Data>
+      <Data Name="WorkstationName">training-client</Data>
+    </EventData>
+  </Event>
+  <Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
+    <System>
+      <Provider Name="Microsoft-Windows-Security-Auditing"/>
+      <EventID>4625</EventID>
+      <TimeCreated SystemTime="2026-03-12T09:03:00.1234567Z"/>
+      <EventRecordID>403</EventRecordID>
+      <Channel>Security</Channel>
+      <Computer>training-pc</Computer>
+    </System>
+    <EventData>
+      <Data Name="TargetUserName">demo</Data>
+      <Data Name="TargetDomainName">LAB</Data>
+      <Data Name="LogonType">10</Data>
+      <Data Name="IpAddress">::ffff:192.0.2.42</Data>
+      <Data Name="WorkstationName">training-client</Data>
+    </EventData>
+  </Event>
+  <Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
+    <System>
+      <Provider Name="Microsoft-Windows-Security-Auditing"/>
+      <EventID>4625</EventID>
+      <TimeCreated SystemTime="2026-03-12T09:02:00.1234567Z"/>
+      <EventRecordID>402</EventRecordID>
+      <Channel>Security</Channel>
+      <Computer>training-pc</Computer>
+    </System>
+    <EventData>
+      <Data Name="TargetUserName">demo</Data>
+      <Data Name="TargetDomainName">LAB</Data>
+      <Data Name="LogonType">10</Data>
+      <Data Name="IpAddress">::ffff:192.0.2.42</Data>
+      <Data Name="WorkstationName">training-client</Data>
+    </EventData>
+  </Event>
+  <Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
+    <System>
+      <Provider Name="Microsoft-Windows-Security-Auditing"/>
+      <EventID>4625</EventID>
+      <TimeCreated SystemTime="2026-03-12T09:01:00.1234567Z"/>
+      <EventRecordID>401</EventRecordID>
+      <Channel>Security</Channel>
+      <Computer>training-pc</Computer>
+    </System>
+    <EventData>
+      <Data Name="TargetUserName">demo</Data>
+      <Data Name="TargetDomainName">LAB</Data>
+      <Data Name="LogonType">10</Data>
+      <Data Name="IpAddress">::ffff:192.0.2.42</Data>
+      <Data Name="WorkstationName">training-client</Data>
+    </EventData>
+  </Event>
+</Events>

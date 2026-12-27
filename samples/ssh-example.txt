@@ -1,0 +1,4 @@
+2026-03-12T10:00:00+0100 devhost sshd[51]: Failed password for demo from 192.0.2.182 port 42030 ssh2
+2026-03-12T10:01:00+0100 devhost sshd[52]: Failed password for demo from 192.0.2.182 port 42150 ssh2
+2026-03-12T10:01:10+0100 devhost sshd[53]: Failed password for demo from 192.0.2.182 port 42350 ssh2
+2026-03-12T10:01:32+0100 devhost sshd[54]: Accepted publickey for demo from 192.0.2.182 port 42500 ssh2: ED25519
